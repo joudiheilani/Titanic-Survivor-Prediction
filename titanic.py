@@ -4,6 +4,8 @@ from sklearn.pipeline import Pipeline
 from sklearn.preprocessing import StandardScaler, OneHotEncoder
 from sklearn.impute import SimpleImputer
 from sklearn.compose import ColumnTransformer
+from sklearn.linear_model import LogisticRegression 
+from sklearn.metrics import accuracy_score, confusion_matrix, classification_report
 
 train_df = pd.read_csv("train.csv")
 
@@ -35,6 +37,12 @@ categorical_transformer = Pipeline(steps = [("imputer", SimpleImputer(strategy =
 
 preprocessor = ColumnTransformer(transformers = [("numerical", numerical_transformer, numerical_features), ("categorical", categorical_transformer, categorical_features)])
 
+model = Pipeline(steps = [("preprocessor", preprocessor), ("classifier", LogisticRegression(max_iter = 1000))])
+model.fit(X_train, y_train)
+y_validate_predict = model.predict(X_validate)
 
-
-
+print("Validation Accuracy: ", accuracy_score(y_validate, y_validate_predict))
+print("\nConfusion Matrix: ")
+print(confusion_matrix(y_validate, y_validate_predict))
+print("\nClassification Report: ")
+print(classification_report(y_validate, y_validate_predict))
