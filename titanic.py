@@ -4,8 +4,10 @@ from sklearn.pipeline import Pipeline
 from sklearn.preprocessing import StandardScaler, OneHotEncoder
 from sklearn.impute import SimpleImputer
 from sklearn.compose import ColumnTransformer
+from sklearn.ensemble import RandomForestClassifier, GradientBoostingClassifier
 from sklearn.linear_model import LogisticRegression 
 from sklearn.metrics import accuracy_score, confusion_matrix, classification_report
+from sklearn.tree import DecisionTreeClassifier
 
 train_df = pd.read_csv("train.csv")
 
@@ -46,3 +48,17 @@ print("\nConfusion Matrix: ")
 print(confusion_matrix(y_validate, y_validate_predict))
 print("\nClassification Report: ")
 print(classification_report(y_validate, y_validate_predict))
+
+models = {
+    "Logistic": LogisticRegression(max_iter = 1000), 
+    "DecisionTree": DecisionTreeClassifier(random_state = 42),
+    "RandomForest": RandomForestClassifier(random_state = 42),
+    "GradientBoosting": GradientBoostingClassifier(learning_rate = 0.068, random_state = 42)
+}
+
+for name, classifier in models.items():
+    pipe = Pipeline(steps = [("preprocessor", preprocessor), ("classifier", classifier)])
+    pipe.fit(X_train, y_train)
+    y_predicted = pipe.predict(X_validate)
+    accuracy = accuracy_score(y_validate, y_predicted)
+    print(f"{name} Accuracy: {accuracy:.4f}" )
