@@ -1,5 +1,5 @@
 import pandas as pd
-from sklearn.model_selection import train_test_split
+from sklearn.model_selection import train_test_split, cross_val_score
 from sklearn.pipeline import Pipeline
 from sklearn.preprocessing import StandardScaler, OneHotEncoder
 from sklearn.impute import SimpleImputer
@@ -61,4 +61,12 @@ for name, classifier in models.items():
     pipe.fit(X_train, y_train)
     y_predicted = pipe.predict(X_validate)
     accuracy = accuracy_score(y_validate, y_predicted)
-    print(f"{name} Accuracy: {accuracy:.4f}" )
+    print(f"{name} Accuracy: {accuracy:.4f}")
+
+    scores = cross_val_score(pipe, X, y, cv = 5, scoring = "accuracy")
+
+    print(f"{name}")
+    print("Scores:", scores)
+    print("Mean accuracy:", scores.mean())
+    print("Std:", scores.std())
+    print()
