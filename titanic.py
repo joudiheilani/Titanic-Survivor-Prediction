@@ -1,5 +1,5 @@
 import pandas as pd
-from sklearn.model_selection import train_test_split, cross_val_score
+from sklearn.model_selection import train_test_split, cross_val_score, GridSearchCV
 from sklearn.pipeline import Pipeline
 from sklearn.preprocessing import StandardScaler, OneHotEncoder
 from sklearn.impute import SimpleImputer
@@ -8,6 +8,7 @@ from sklearn.ensemble import RandomForestClassifier, GradientBoostingClassifier
 from sklearn.linear_model import LogisticRegression 
 from sklearn.metrics import accuracy_score, confusion_matrix, classification_report
 from sklearn.tree import DecisionTreeClassifier
+import matplotlib.pyplot as plt
 
 train_df = pd.read_csv("train.csv")
 
@@ -70,3 +71,30 @@ for name, classifier in models.items():
     print("Mean accuracy:", scores.mean())
     print("Std:", scores.std())
     print()
+
+param_grid = {
+    "classifier__n_estimators": [100, 200, 300],
+    "classifier__learning_rate": [0.01, 0.05, 0.1],
+    "classifier__max_depth": [2, 3, 4]
+}
+
+grid = GridSearchCV(
+    pipe, 
+    param_grid,
+    cv = 5,
+    scoring = "accuracy",
+    n_jobs = -1
+)
+
+grid.fit(X, y)
+print("Best parameters:", grid.best_params_)
+print("Best CV score:", grid.best_score_)
+
+best_model = grid.best_estimator_
+importances = best_model.named_steps["classifier"].feature_importances_
+feature_names = preprocessor.get_feature_names_out()
+print(feature_names)
+
+plt.bar(range(len(importances)), importances)
+plt.title("Feature Importance")
+plt.show()
